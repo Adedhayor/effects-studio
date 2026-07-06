@@ -1,0 +1,405 @@
+"use client"
+
+import * as React from "react"
+import {
+    MeshGradient,
+    Swirl,
+    DotOrbit,
+    Voronoi,
+    Warp,
+    GodRays,
+    Dithering,
+    Waves,
+    Metaballs,
+    NeuroNoise,
+    LiquidMetal,
+    GrainGradient,
+    Spiral,
+    SmokeRing,
+    PulsingBorder,
+    Water,
+    SimplexNoise,
+    DotGrid,
+} from "@paper-design/shaders-react"
+import FoldGradient from "@/components/shaders/FoldGradient"
+
+/**
+ * Paper Shaders registry. Each entry declares the component, its default
+ * params, and a flat list of control descriptors. The Shaders tool renders
+ * the component with the current params and builds its panel from `controls`.
+ * Add a shader by appending one entry — no other code changes needed.
+ */
+
+export type ShaderControl =
+    | { k: string; label: string; type: "slider"; min: number; max: number; step: number; unit?: string }
+    | { k: string; label: string; type: "color" }
+    | { k: string; label: string; type: "colors"; max: number }
+    | { k: string; label: string; type: "select"; options: { value: string; label: string }[] }
+
+export type ShaderDef = {
+    id: string
+    label: string
+    blurb: string
+    Component: React.ComponentType<any>
+    defaults: Record<string, any>
+    controls: ShaderControl[]
+}
+
+// Reused sizing/motion controls.
+const SPEED: ShaderControl = { k: "speed", label: "Speed", type: "slider", min: 0, max: 3, step: 0.05 }
+const SCALE: ShaderControl = { k: "scale", label: "Scale", type: "slider", min: 0.1, max: 3, step: 0.05 }
+const ROTATION: ShaderControl = { k: "rotation", label: "Rotation", type: "slider", min: 0, max: 360, step: 1, unit: "°" }
+
+export const SHADERS: ShaderDef[] = [
+    {
+        id: "fold",
+        label: "Fold Gradient",
+        blurb: "Domain-warped light sheets, Raycast-wallpaper style (custom shader).",
+        Component: FoldGradient,
+        defaults: { colors: ["#700000", "#008cff", "#75daff", "#ff0026", "#ff3626"], bgColor: "#121212", shadowColor: "#0a1c2a", softness: 1, saturation: 1, rotation: 52, zoom: 9, ribbon: 0, ribbonWidth: 1, speed: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 5 },
+            { k: "bgColor", label: "Gap color", type: "color" },
+            { k: "shadowColor", label: "Shadow tint", type: "color" },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 2, step: 0.01 },
+            { k: "saturation", label: "Saturation", type: "slider", min: 0, max: 2, step: 0.01 },
+            { k: "rotation", label: "Drape angle", type: "slider", min: 0, max: 360, step: 1, unit: "°" },
+            { k: "zoom", label: "Zoom (sheet size)", type: "slider", min: 4, max: 18, step: 0.1 },
+            { k: "ribbon", label: "Ribbon cuts", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "ribbonWidth", label: "Ribbon width", type: "slider", min: 0.1, max: 3, step: 0.05 },
+            { k: "speed", label: "Speed", type: "slider", min: 0, max: 3, step: 0.05 },
+        ],
+    },
+    {
+        id: "mesh",
+        label: "Mesh Gradient",
+        blurb: "Flowing color spots warped by organic noise.",
+        Component: MeshGradient,
+        defaults: { colors: ["#5b8cff", "#c04cff", "#00d4ff", "#ff4d6d"], distortion: 0.85, swirl: 0.12, grainOverlay: 0, speed: 0.6, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 10 },
+            { k: "distortion", label: "Distortion", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "swirl", label: "Swirl", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "grainOverlay", label: "Grain", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE, ROTATION,
+        ],
+    },
+    {
+        id: "swirl",
+        label: "Swirl",
+        blurb: "Concentric bands twisted into a vortex.",
+        Component: Swirl,
+        defaults: { colors: ["#ff2d55", "#ffd60a", "#5e5ce6"], colorBack: "#000000", bandCount: 4, twist: 0.3, proportion: 0.5, softness: 0.5, speed: 0.8, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 8 },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "bandCount", label: "Bands", type: "slider", min: 1, max: 12, step: 1 },
+            { k: "twist", label: "Twist", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "proportion", label: "Proportion", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE, ROTATION,
+        ],
+    },
+    {
+        id: "dots",
+        label: "Dot Orbit",
+        blurb: "A grid of dots each orbiting its own cell.",
+        Component: DotOrbit,
+        defaults: { colors: ["#ffffff", "#00d4ff", "#ff4d6d"], colorBack: "#000000", size: 0.4, sizeRange: 0.3, spreading: 0.5, speed: 1, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 8 },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "size", label: "Dot size", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "sizeRange", label: "Size range", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "spreading", label: "Spread", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "voronoi",
+        label: "Voronoi",
+        blurb: "Animated cellular pattern with glowing edges.",
+        Component: Voronoi,
+        defaults: { colors: ["#5b8cff", "#00d4ff", "#c04cff"], colorGap: "#000000", colorGlow: "#ffffff", distortion: 0.3, gap: 0.05, glow: 0.35, speed: 0.7, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 8 },
+            { k: "colorGap", label: "Gap color", type: "color" },
+            { k: "colorGlow", label: "Glow color", type: "color" },
+            { k: "distortion", label: "Distortion", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "gap", label: "Gap", type: "slider", min: 0, max: 0.5, step: 0.01 },
+            { k: "glow", label: "Glow", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "warp",
+        label: "Warp",
+        blurb: "Base pattern melted by noise and swirl.",
+        Component: Warp,
+        defaults: { colors: ["#0b0b0b", "#5b8cff", "#c04cff"], proportion: 0.5, softness: 1, shape: "stripes", shapeScale: 0.5, distortion: 0.25, swirl: 0.8, speed: 0.5, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 10 },
+            { k: "shape", label: "Base pattern", type: "select", options: [
+                { value: "checks", label: "Checks" },
+                { value: "stripes", label: "Stripes" },
+                { value: "edge", label: "Edge" },
+            ] },
+            { k: "shapeScale", label: "Pattern scale", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "proportion", label: "Proportion", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "distortion", label: "Distortion", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "swirl", label: "Swirl", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE, ROTATION,
+        ],
+    },
+    {
+        id: "godrays",
+        label: "God Rays",
+        blurb: "Light rays radiating from the center.",
+        Component: GodRays,
+        defaults: { colors: ["#ffd60a", "#ff8c00"], colorBack: "#050505", colorBloom: "#ffffff", density: 0.6, intensity: 0.8, bloom: 0.4, speed: 0.6, scale: 1 },
+        controls: [
+            { k: "colors", label: "Ray colors", type: "colors", max: 5 },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "colorBloom", label: "Bloom", type: "color" },
+            { k: "density", label: "Density", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "intensity", label: "Intensity", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "bloom", label: "Bloom", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "dithering",
+        label: "Dithering",
+        blurb: "Retro dithered two-tone motion.",
+        Component: Dithering,
+        defaults: { colorBack: "#050505", colorFront: "#00d4ff", shape: "wave", type: "4x4", size: 2, speed: 0.7, scale: 1 },
+        controls: [
+            { k: "colorFront", label: "Front", type: "color" },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "shape", label: "Shape", type: "select", options: [
+                { value: "simplex", label: "Simplex" },
+                { value: "warp", label: "Warp" },
+                { value: "dots", label: "Dots" },
+                { value: "wave", label: "Wave" },
+                { value: "ripple", label: "Ripple" },
+                { value: "swirl", label: "Swirl" },
+                { value: "sphere", label: "Sphere" },
+            ] },
+            { k: "type", label: "Matrix", type: "select", options: [
+                { value: "random", label: "Random" },
+                { value: "2x2", label: "2×2" },
+                { value: "4x4", label: "4×4" },
+                { value: "8x8", label: "8×8" },
+            ] },
+            { k: "size", label: "Pixel size", type: "slider", min: 1, max: 8, step: 1, unit: "px" },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "waves",
+        label: "Waves",
+        blurb: "Static flowing line field (no motion).",
+        Component: Waves,
+        defaults: { colorFront: "#ffffff", colorBack: "#050505", frequency: 0.4, amplitude: 0.5, spacing: 0.4, softness: 0.2, scale: 1, rotation: 0 },
+        controls: [
+            { k: "colorFront", label: "Line", type: "color" },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "frequency", label: "Frequency", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "amplitude", label: "Amplitude", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "spacing", label: "Spacing", type: "slider", min: 0.05, max: 1, step: 0.01 },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 1, step: 0.01 },
+            SCALE, ROTATION,
+        ],
+    },
+    {
+        id: "metaballs",
+        label: "Metaballs",
+        blurb: "Gooey blobs merging into organic shapes.",
+        Component: Metaballs,
+        defaults: { colors: ["#5b8cff", "#00d4ff", "#c04cff"], colorBack: "#000000", count: 8, size: 0.6, speed: 1, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 8 },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "count", label: "Count", type: "slider", min: 1, max: 20, step: 1 },
+            { k: "size", label: "Size", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "neuro",
+        label: "Neuro Noise",
+        blurb: "Glowing web-like fluid lines.",
+        Component: NeuroNoise,
+        defaults: { colorFront: "#00d4ff", colorMid: "#5e5ce6", colorBack: "#04040a", brightness: 1, contrast: 1, speed: 0.8, scale: 1 },
+        controls: [
+            { k: "colorFront", label: "Front", type: "color" },
+            { k: "colorMid", label: "Mid", type: "color" },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "brightness", label: "Brightness", type: "slider", min: 0, max: 2, step: 0.01 },
+            { k: "contrast", label: "Contrast", type: "slider", min: 0, max: 2, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "liquid",
+        label: "Liquid Metal",
+        blurb: "Chromatic molten metal surface.",
+        Component: LiquidMetal,
+        defaults: { colorBack: "#000000", colorTint: "#ffffff", repetition: 3, shiftRed: 0.3, shiftBlue: 0.3, contour: 0.5, softness: 0.4, distortion: 0.3, angle: 0, shape: "circle", speed: 0.7, scale: 1 },
+        controls: [
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "colorTint", label: "Tint", type: "color" },
+            { k: "shape", label: "Shape", type: "select", options: [
+                { value: "none", label: "None" },
+                { value: "circle", label: "Circle" },
+                { value: "daisy", label: "Daisy" },
+                { value: "diamond", label: "Diamond" },
+                { value: "metaballs", label: "Metaballs" },
+            ] },
+            { k: "repetition", label: "Repetition", type: "slider", min: 1, max: 10, step: 1 },
+            { k: "shiftRed", label: "Shift red", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "shiftBlue", label: "Shift blue", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "contour", label: "Contour", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "distortion", label: "Distortion", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "angle", label: "Angle", type: "slider", min: 0, max: 360, step: 1, unit: "°" },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "grain",
+        label: "Grain Gradient",
+        blurb: "Soft gradient dissolved into film grain.",
+        Component: GrainGradient,
+        defaults: { colors: ["#5b8cff", "#c04cff", "#ff4d6d"], colorBack: "#050505", softness: 0.6, intensity: 0.5, noise: 0.4, shape: "wave", speed: 0.6, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 8 },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "shape", label: "Shape", type: "select", options: [
+                { value: "wave", label: "Wave" },
+                { value: "dots", label: "Dots" },
+                { value: "truchet", label: "Truchet" },
+                { value: "corners", label: "Corners" },
+                { value: "ripple", label: "Ripple" },
+                { value: "blob", label: "Blob" },
+                { value: "sphere", label: "Sphere" },
+            ] },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "intensity", label: "Intensity", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "noise", label: "Grain", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "spiral",
+        label: "Spiral",
+        blurb: "Morphing single-color spiral.",
+        Component: Spiral,
+        defaults: { colorBack: "#050505", colorFront: "#00d4ff", density: 0.6, distortion: 0.2, strokeWidth: 0.5, strokeTaper: 0.3, noise: 0.1, softness: 0.3, speed: 0.6, scale: 1 },
+        controls: [
+            { k: "colorFront", label: "Front", type: "color" },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "density", label: "Density", type: "slider", min: 0.05, max: 2, step: 0.01 },
+            { k: "distortion", label: "Distortion", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "strokeWidth", label: "Stroke width", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "strokeTaper", label: "Stroke taper", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "noise", label: "Noise", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "smoke",
+        label: "Smoke Ring",
+        blurb: "Smoky radial ring of layered noise.",
+        Component: SmokeRing,
+        defaults: { colors: ["#00d4ff", "#c04cff"], colorBack: "#040409", noiseScale: 1.2, thickness: 0.5, radius: 0.5, innerShape: 1, speed: 0.7, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 6 },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "noiseScale", label: "Noise scale", type: "slider", min: 0.1, max: 3, step: 0.01 },
+            { k: "thickness", label: "Thickness", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "radius", label: "Radius", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "innerShape", label: "Inner shape", type: "slider", min: 0, max: 2, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "pulseborder",
+        label: "Pulsing Border",
+        blurb: "Glowing animated frame border.",
+        Component: PulsingBorder,
+        defaults: { colors: ["#5b8cff", "#c04cff", "#00d4ff"], colorBack: "#000000", roundness: 0.3, thickness: 0.1, softness: 0.5, intensity: 0.6, bloom: 0.4, spots: 3, spotSize: 0.4, pulse: 0.5, smoke: 0.3, speed: 0.8 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 6 },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "roundness", label: "Roundness", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "thickness", label: "Thickness", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "intensity", label: "Intensity", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "bloom", label: "Bloom", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "spots", label: "Spots", type: "slider", min: 1, max: 6, step: 1 },
+            { k: "spotSize", label: "Spot size", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "pulse", label: "Pulse", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "smoke", label: "Smoke", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED,
+        ],
+    },
+    {
+        id: "water",
+        label: "Water",
+        blurb: "Rippling caustic water surface.",
+        Component: Water,
+        defaults: { colorBack: "#03121f", colorHighlight: "#8fe3ff", highlights: 0.6, layering: 0.5, edges: 0.4, caustic: 0.5, waves: 0.5, size: 1, speed: 0.6, scale: 1 },
+        controls: [
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "colorHighlight", label: "Highlight", type: "color" },
+            { k: "highlights", label: "Highlights", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "layering", label: "Layering", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "edges", label: "Edges", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "caustic", label: "Caustic", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "waves", label: "Waves", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "size", label: "Size", type: "slider", min: 0.2, max: 2, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "simplex",
+        label: "Simplex Noise",
+        blurb: "Smooth animated multi-color noise curves.",
+        Component: SimplexNoise,
+        defaults: { colors: ["#5b8cff", "#00d4ff", "#c04cff", "#ff4d6d"], stepsPerColor: 2, softness: 0.5, speed: 0.6, scale: 1 },
+        controls: [
+            { k: "colors", label: "Colors", type: "colors", max: 8 },
+            { k: "stepsPerColor", label: "Steps / color", type: "slider", min: 1, max: 10, step: 1 },
+            { k: "softness", label: "Softness", type: "slider", min: 0, max: 1, step: 0.01 },
+            SPEED, SCALE,
+        ],
+    },
+    {
+        id: "dotgrid",
+        label: "Dot Grid",
+        blurb: "Static configurable grid of shapes.",
+        Component: DotGrid,
+        defaults: { colorBack: "#050505", colorFill: "#00d4ff", colorStroke: "#ffffff", size: 12, gapX: 40, gapY: 40, strokeWidth: 0, sizeRange: 0, opacityRange: 0, shape: "circle", scale: 1 },
+        controls: [
+            { k: "colorFill", label: "Fill", type: "color" },
+            { k: "colorStroke", label: "Stroke", type: "color" },
+            { k: "colorBack", label: "Background", type: "color" },
+            { k: "shape", label: "Shape", type: "select", options: [
+                { value: "circle", label: "Circle" },
+                { value: "diamond", label: "Diamond" },
+                { value: "square", label: "Square" },
+                { value: "triangle", label: "Triangle" },
+            ] },
+            { k: "size", label: "Size", type: "slider", min: 1, max: 60, step: 1, unit: "px" },
+            { k: "gapX", label: "Gap X", type: "slider", min: 0, max: 120, step: 1, unit: "px" },
+            { k: "gapY", label: "Gap Y", type: "slider", min: 0, max: 120, step: 1, unit: "px" },
+            { k: "strokeWidth", label: "Stroke width", type: "slider", min: 0, max: 10, step: 0.5, unit: "px" },
+            { k: "sizeRange", label: "Size range", type: "slider", min: 0, max: 1, step: 0.01 },
+            { k: "opacityRange", label: "Opacity range", type: "slider", min: 0, max: 1, step: 0.01 },
+            SCALE,
+        ],
+    },
+]
