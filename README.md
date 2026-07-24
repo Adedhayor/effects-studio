@@ -19,6 +19,12 @@ npm run dev        # http://localhost:3210
 
 Tabs are deep-linkable: `?tab=patterns` (default) or `?tab=shaders`.
 
+## Deployment
+
+Live on Vercel: **https://effects-studio-zeta.vercel.app**
+
+The Vercel project is `effects-studio` (deployed via `vercel deploy --prod` from the CLI). Git auto-deploy is not connected yet — to enable deploys on every push to `main`, add a GitHub login connection to the Vercel account, then run `npx vercel git connect https://github.com/Adedhayor/effects-studio.git`.
+
 ## Architecture (reusable frame)
 
 ```
